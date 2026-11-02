@@ -7,6 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.app.Activity
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 
 class PracticalTest01MainActivity : AppCompatActivity() {
     companion object {
@@ -21,16 +26,46 @@ class PracticalTest01MainActivity : AppCompatActivity() {
 
     private var firstCounter = 0
     private var secondCounter = 0
+    private lateinit var secondaryActivityLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_practical_test01_main)
+
+        secondaryActivityLauncher =
+            registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                val message = when (result.resultCode) {
+                    Activity.RESULT_OK -> "Secondary activity: OK"
+                    Activity.RESULT_CANCELED -> "Secondary activity: Cancel"
+                    else -> "Unknown result"
+                }
+
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
 
         firstCounterTextView = findViewById(R.id.first_counter_text_view)
         secondCounterTextView = findViewById(R.id.second_counter_text_view)
 
         firstButton = findViewById(R.id.first_button)
         secondButton = findViewById(R.id.second_button)
+        val secondaryActivityButton =
+            findViewById<Button>(R.id.secondary_activity_button)
+
+        secondaryActivityButton.setOnClickListener {
+            val intent = Intent(
+                this,
+                PracticalTest01SecondaryActivity::class.java
+            )
+
+            intent.putExtra(
+                PracticalTest01SecondaryActivity.TOTAL_ACCESSES,
+                firstCounter + secondCounter
+            )
+
+            secondaryActivityLauncher.launch(intent)
+        }
 
         if (savedInstanceState != null) {
             firstCounter = savedInstanceState.getInt(FIRST_COUNTER_KEY)
