@@ -17,7 +17,6 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -25,6 +24,10 @@
             android:name=".PracticalTest01SecondaryActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name=".PracticalTest01Service"
+            android:enabled="true"
+            android:exported="false" />
     </application>
 
 </manifest>
